@@ -57,6 +57,11 @@ h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{white-space:pre-line;color:var(-
   .top{margin-bottom:.3rem}
 }
 @media (max-height:620px){h1{margin:.6rem 0 .3rem}.lbl{margin:.5rem 0 0}.big{padding:.55rem 1.1rem}}
+#start .big{font-size:1.15rem;padding:.5rem 1rem;margin:.2rem}
+#start .lbl{margin:.55rem 0 0}
+#start h1{margin:.9rem 0 .3rem}
+@media (max-height:700px){#start p.sub{font-size:.95rem}#start h1{margin:.5rem 0 .2rem}#start .lbl{margin:.4rem 0 0}#start .big{padding:.4rem .9rem}}
+@media (orientation:landscape) and (max-height:520px){#start p.sub{font-size:.9rem;margin:.2rem 0}#start .big{padding:.3rem .8rem;font-size:1rem}#start .lbl{margin:.25rem 0 0;font-size:.85rem}#start h1{font-size:1.2rem;margin:.2rem 0}}
 </style>
 </head>
 <body>
@@ -68,6 +73,8 @@ h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{white-space:pre-line;color:var(-
   <div class="seg"><button class="big sel" data-op="0">Сложение</button><button class="big" data-op="1">Вычитание</button></div>
   <p class="lbl">Как</p>
   <div><button class="big go" data-m="0">По порядку</button><button class="big" data-m="1">Вперемешку</button><button class="big" data-m="2">Сразу ответ</button></div>
+  <p class="lbl">Разминка</p>
+  <div><button class="big" id="pairs">Весёлая парочка</button></div>
 </section>
 
 <section id="game" hidden>
@@ -137,6 +144,8 @@ function begin(m){
   show();
 }
 function show(){
+  if(mode===3){showPair();return;}
+  $('f2').hidden=false;$('sg').hidden=false;
   [a,b]=list[i];
   need=op?a-10:10-a;rest=b-need;step=0;miss=0;hinted=false;
   $('prog').textContent='Пример '+(i+1)+' из '+list.length;
@@ -183,6 +192,7 @@ function pick(btn,n){
     return;
   }
   $('msg').textContent='';
+  if(mode===3){donePair();return;}
   if(step===0){frames(1);step=1;setStep();}
   else if(step===1){frames(2);step=2;setStep();}
   else{
@@ -195,10 +205,38 @@ function pick(btn,n){
     nx.textContent=(i===list.length-1)?'Готово →':'Дальше →';
   }
 }
+// Весёлая парочка: «дружные числа», пара до 10 (1–9, вперемешку)
+function beginPairs(){
+  mode=3;list=[1,2,3,4,5,6,7,8,9].map(n=>[n]);
+  for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]];}
+  i=0;stars=0;
+  $('start').hidden=true;$('end').hidden=true;$('game').hidden=false;
+  show();
+}
+function showPair(){
+  a=list[i][0];need=10-a;miss=0;hinted=false;
+  $('prog').textContent='Пример '+(i+1)+' из '+list.length;
+  $('stars').textContent='★ '+stars;
+  $('task').textContent=a+' + ▢ = 10';
+  $('frames').hidden=false;$('f2').hidden=true;$('sg').hidden=true;
+  cells($('f1'),a,0);
+  $('eq').textContent='';$('hint').hidden=true;$('next').hidden=true;
+  $('msg').textContent='';$('msg').className='';
+  $('q').textContent='Какое число — парочка к '+a+', чтобы вместе вышло 10?';
+  pad(1,9,answer=need);
+}
+function donePair(){
+  cells($('f1'),a,need);
+  $('task').textContent=a+' + '+need+' = 10';
+  $('pad').innerHTML='';$('q').textContent='';
+  if(miss===0){stars++;$('stars').textContent='★ '+stars;}
+  $('msg').className='ok';$('msg').textContent='Парочка: '+a+' и '+need+'!';
+  const nx=$('next');nx.hidden=false;nx.textContent=(i===list.length-1)?'Готово →':'Дальше →';
+}
 $('next').onclick=()=>{
   if(i===list.length-1){
     $('game').hidden=true;$('end').hidden=false;
-    $('endh').textContent='Все '+list.length+' примеров пройдены!';
+    $('endh').textContent=mode===3?'Все парочки найдены!':'Все '+list.length+' примеров пройдены!';
     $('endtxt').textContent='Звёздочек без ошибок: '+stars+' из '+list.length;
   }else{i++;show();}
 };
@@ -209,6 +247,7 @@ $('hint').onclick=()=>{
   $('q').textContent=op?'Подсказка: сначала вычти до 10, потом остаток. Сколько получилось?':'Подсказка: дополни до 10, потом прибавь остаток. Сколько получилось?';
   $('hint').hidden=true;
 };
+$('pairs').onclick=beginPairs;
 $('tired').onclick=()=>{$('game').hidden=true;$('end').hidden=true;$('start').hidden=false;};
 $('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;};
 document.querySelectorAll('[data-op]').forEach(e=>e.onclick=()=>setOp(+e.dataset.op));
