@@ -9,33 +9,53 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2b;--card:#1c2742;--ink:#eef2fb;--muted:#a3b0cc;--line:#3a4a70;--btn:#2a3a62}}
 :root[data-theme="dark"]{--bg:#121a2b;--card:#1c2742;--ink:#eef2fb;--muted:#a3b0cc;--line:#3a4a70;--btn:#2a3a62}
 *{box-sizing:inherit}
+html{font-size:clamp(15px,2.2vmin + 9px,26px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{min-height:100vh;display:flex;justify-content:center}
-main{width:100%;max-width:520px;padding:12px 14px 24px;text-align:center}
-.top{display:flex;justify-content:space-between;color:var(--muted);font-size:16px;margin-bottom:8px}
-.body{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 8px 16px}
-.task{font-size:44px;font-weight:700}
-.frames{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
-.plus{font-size:30px;font-weight:700}
-.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;border:2px solid var(--ink);width:min(40vw,170px)}
+body{min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{width:100%;max-width:34rem;padding:.7rem .8rem 1.4rem;text-align:center}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:1rem;margin-bottom:.5rem}
+.body{background:var(--card);border:3px solid var(--line);border-radius:.8rem;padding:.8rem .5rem 1rem}
+.task{font-size:2.6rem;font-weight:700;line-height:1.1}
+.frames{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.5rem 0}
+.plus{font-size:1.8rem;font-weight:700}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;border:2px solid var(--ink);width:min(10rem,42%)}
 .frame i{aspect-ratio:1;border:1px solid var(--line);border-radius:50%;display:block}
 .frame i.r{background:var(--red)}.frame i.y{background:var(--yel)}
 .frame i.x{border:2px dashed var(--red);background:transparent}
-.eq{font-size:24px;min-height:34px;font-weight:600}
-.q{font-size:22px;margin:14px 0 8px;min-height:60px}
-.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.eq{font-size:1.4rem;min-height:2rem;font-weight:600}
+.q{font-size:1.3rem;margin:.8rem 0 .5rem;min-height:3.4rem}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
 .pad.w4{grid-template-columns:repeat(4,1fr)}
-.pad button,.big{font:inherit;font-size:28px;font-weight:700;padding:12px 0;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--ink);cursor:pointer}
+.pad button,.big{font:inherit;font-size:1.65rem;font-weight:700;padding:.7rem 0;border:2px solid var(--line);border-radius:.75rem;background:var(--btn);color:var(--ink);cursor:pointer}
 .pad button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
-.big{padding:12px 22px;margin:6px 4px;font-size:22px}
+.big{padding:.7rem 1.3rem;margin:.35rem .25rem;font-size:1.3rem}
 .big.go{background:var(--ok);color:#fff;border-color:var(--ok)}
 .seg .big.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lbl{color:var(--muted);font-size:16px;margin:16px 0 0}
-#msg{min-height:30px;font-size:20px;margin-top:10px;font-weight:600}
+.lbl{color:var(--muted);font-size:1rem;margin:1rem 0 0}
+#msg{min-height:1.8rem;font-size:1.2rem;margin-top:.6rem;font-weight:600}
 .ok{color:var(--ok)}.no{color:var(--bad)}
 .shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 [hidden]{display:none!important}
-h1{font-size:28px;margin:24px 0 8px}p.sub{color:var(--muted);font-size:18px}
+h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{color:var(--muted);font-size:1.1rem;margin:.4rem 0}
+@media (orientation:landscape) and (min-width:600px){
+  main{display:flex;flex-direction:column;justify-content:center;max-width:62rem;padding-left:max(.8rem,env(safe-area-inset-left,0px));padding-right:max(.8rem,env(safe-area-inset-right,0px))}
+  #game:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 1.4rem;align-items:center}
+  .q{min-height:2.6rem;margin:.2rem 0 .5rem}
+  #msg{margin-top:.3rem}
+  #start,#end{max-width:40rem;margin:0 auto}
+}
+@media (orientation:landscape) and (max-height:520px){
+  main{padding-top:.4rem;padding-bottom:.4rem}
+  .pad button{padding:.45rem 0}
+  .big{padding:.5rem 1.1rem;margin:.2rem}
+  h1{margin:.4rem 0 .3rem;font-size:1.4rem}
+  .lbl{margin:.4rem 0 0}
+  .frame{width:min(8.5rem,40%)}
+  .task{font-size:2.2rem}
+  .top{margin-bottom:.3rem}
+}
+@media (max-height:620px){h1{margin:.6rem 0 .3rem}.lbl{margin:.5rem 0 0}.big{padding:.55rem 1.1rem}}
 </style>
 </head>
 <body>
@@ -50,17 +70,21 @@ h1{font-size:28px;margin:24px 0 8px}p.sub{color:var(--muted);font-size:18px}
 </section>
 
 <section id="game" hidden>
+  <div class="gl">
   <div class="top"><span id="prog"></span><span id="stars"></span></div>
   <div class="body">
     <div class="task" id="task"></div>
     <div class="frames" id="frames"><div class="frame" id="f1"></div><span class="plus" id="sg"></span><div class="frame" id="f2"></div></div>
     <div class="eq" id="eq"></div>
   </div>
+  </div>
+  <div class="gr">
   <p class="q" id="q"></p>
   <div class="pad" id="pad"></div>
   <button class="big" id="hint" hidden>Подсказка</button>
   <div id="msg"></div>
   <button class="big go" id="next" hidden>Дальше →</button>
+  </div>
 </section>
 
 <section id="end" hidden>
