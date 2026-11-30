@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Домики: через десяток</title>
+<style>
+:root{--bg:#f4f8ff;--card:#fff;--ink:#1d2a44;--muted:#5d6b87;--ok:#2e9d57;--bad:#d9534f;--red:#e04545;--yel:#f6c026;--line:#c9d4ea;--btn:#e8efff;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2b;--card:#1c2742;--ink:#eef2fb;--muted:#a3b0cc;--line:#3a4a70;--btn:#2a3a62}}
+:root[data-theme="dark"]{--bg:#121a2b;--card:#1c2742;--ink:#eef2fb;--muted:#a3b0cc;--line:#3a4a70;--btn:#2a3a62}
+*{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:12px 14px 24px;text-align:center}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:16px;margin-bottom:8px}
+.body{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 8px 16px}
+.task{font-size:44px;font-weight:700}
+.frames{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
+.plus{font-size:30px;font-weight:700}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;border:2px solid var(--ink);width:min(40vw,170px)}
+.frame i{aspect-ratio:1;border:1px solid var(--line);border-radius:50%;display:block}
+.frame i.r{background:var(--red)}.frame i.y{background:var(--yel)}
+.frame i.x{border:2px dashed var(--red);background:transparent}
+.eq{font-size:24px;min-height:34px;font-weight:600}
+.q{font-size:22px;margin:14px 0 8px;min-height:60px}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pad.w4{grid-template-columns:repeat(4,1fr)}
+.pad button,.big{font:inherit;font-size:28px;font-weight:700;padding:12px 0;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--ink);cursor:pointer}
+.pad button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.big{padding:12px 22px;margin:6px 4px;font-size:22px}
+.big.go{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg .big.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl{color:var(--muted);font-size:16px;margin:16px 0 0}
+#msg{min-height:30px;font-size:20px;margin-top:10px;font-weight:600}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+[hidden]{display:none!important}
+h1{font-size:28px;margin:24px 0 8px}p.sub{color:var(--muted);font-size:18px}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+  <h1>Домики: через десяток</h1>
+  <p class="sub" id="startsub"></p>
+  <p class="lbl">Что решаем</p>
+  <div class="seg"><button class="big sel" data-op="0">Сложение</button><button class="big" data-op="1">Вычитание</button></div>
+  <p class="lbl">Как</p>
+  <div><button class="big go" data-m="0">По порядку</button><button class="big" data-m="1">Вперемешку</button><button class="big" data-m="2">Сразу ответ</button></div>
+</section>
+
+<section id="game" hidden>
+  <div class="top"><span id="prog"></span><span id="stars"></span></div>
+  <div class="body">
+    <div class="task" id="task"></div>
+    <div class="frames" id="frames"><div class="frame" id="f1"></div><span class="plus" id="sg"></span><div class="frame" id="f2"></div></div>
+    <div class="eq" id="eq"></div>
+  </div>
+  <p class="q" id="q"></p>
+  <div class="pad" id="pad"></div>
+  <button class="big" id="hint" hidden>Подсказка</button>
+  <div id="msg"></div>
+  <button class="big go" id="next" hidden>Дальше →</button>
+</section>
+
+<section id="end" hidden>
+  <h1 id="endh"></h1>
+  <p class="sub" id="endtxt"></p>
+  <button class="big go" id="again">Ещё раз</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let op=0,list,i,step,need,rest,a,b,stars,miss,mode=0,hinted=false,answer;
+const sg=()=>op?'−':'+';
+
+// Сложение: слагаемые без перестановок (большее первым), сумма > 10 — 20 примеров.
+// Вычитание: уменьшаемое 11–18, вычитаемое больше числа единиц — 36 примеров.
+function build(o){
+  const p=[];
+  if(!o){for(let x=9;x>=6;x--)for(let y=2;y<=x;y++)if(x+y>10)p.push([x,y]);p.sort((u,v)=>u[0]+u[1]-v[0]-v[1]||v[0]-u[0]);}
+  else{for(let m=11;m<=18;m++)for(let s=2;s<=9;s++)if(s>m-10)p.push([m,s]);}
+  return p;
+}
+function setOp(o){
+  op=o;
+  document.querySelectorAll('[data-op]').forEach(e=>e.classList.toggle('sel',+e.dataset.op===o));
+  $('startsub').textContent=o
+    ?'Все '+build(1).length+' примеров на вычитание через десяток. Сначала вычти до 10, потом остаток.'
+    :'Все '+build(0).length+' примеров, где сумма больше 10. Сначала дополни до 10, потом прибавь остаток.';
+}
+function cells(el,r,y,x){
+  el.innerHTML='';
+  for(let k=0;k<10;k++){const d=document.createElement('i');d.className=k<r?'r':k<r+y?'y':k<r+y+x?'x':'';el.appendChild(d);}
+}
+function frames(st){
+  if(!op){
+    if(st===0){cells($('f1'),a,0);cells($('f2'),0,b);}
+    else{cells($('f1'),a,need);cells($('f2'),0,rest);}
+  }else{
+    if(st===0){cells($('f1'),10,0);cells($('f2'),need,0);}
+    else if(st===1){cells($('f1'),10,0);cells($('f2'),0,0);}
+    else{cells($('f1'),10-rest,0,rest);cells($('f2'),0,0);}
+  }
+}
+function begin(m){
+  mode=m;list=build(op);
+  if(m){for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]];}}
+  i=0;stars=0;
+  $('start').hidden=true;$('end').hidden=true;$('game').hidden=false;
+  show();
+}
+function show(){
+  [a,b]=list[i];
+  need=op?a-10:10-a;rest=b-need;step=0;miss=0;hinted=false;
+  $('prog').textContent='Пример '+(i+1)+' из '+list.length;
+  $('stars').textContent='★ '+stars;
+  $('task').textContent=a+' '+sg()+' '+b;
+  $('sg').textContent=sg();
+  $('msg').textContent='';$('msg').className='';
+  $('next').hidden=true;
+  frames(0);
+  $('frames').hidden=(mode===2);$('hint').hidden=(mode!==2);
+  if(mode===2)step=2;
+  setStep();
+}
+function setStep(){
+  const s=sg(),bx='▢',h=a+' '+s+' '+b+' = ';
+  if(step===0){
+    $('q').textContent=op?'Сколько вычесть из '+a+', чтобы получилось 10?':'До 10 не хватает… сколько?';
+    $('eq').textContent=h+a+' '+s+' '+bx+' '+s+' '+bx;
+    pad(1,9,answer=need);
+  }else if(step===1){
+    $('q').textContent=op?'Нужно вычесть всего '+b+'. Уже вычли '+need+'. Сколько ещё?':'Берём '+need+' из числа '+b+'. Сколько останется?';
+    $('eq').textContent=h+a+' '+s+' '+need+' '+s+' '+bx;
+    pad(1,9,answer=rest);
+  }else{
+    if(mode===2){$('q').textContent='Сколько будет '+a+' '+s+' '+b+'?';$('eq').textContent=h+bx;}
+    else{$('q').textContent='10 '+s+' '+rest+' = ?';$('eq').textContent=h+'10 '+s+' '+rest+' = '+bx;}
+    answer=op?a-b:a+b;
+    op?pad(1,9,answer):pad(11,18,answer);
+  }
+}
+function pad(from,to){
+  const p=$('pad');p.innerHTML='';
+  p.className='pad'+(from===11?' w4':'');
+  for(let n=from;n<=to;n++){
+    const btn=document.createElement('button');btn.textContent=n;
+    btn.onclick=()=>pick(btn,n);p.appendChild(btn);
+  }
+}
+function pick(btn,n){
+  if(n!==answer){
+    miss++;btn.classList.add('bad');btn.disabled=true;
+    $('msg').className='no';$('msg').textContent='Попробуй ещё!';
+    $('game').classList.remove('shake');void $('game').offsetWidth;$('game').classList.add('shake');
+    return;
+  }
+  $('msg').textContent='';
+  if(step===0){frames(1);step=1;setStep();}
+  else if(step===1){frames(2);step=2;setStep();}
+  else{
+    const s=sg();
+    $('eq').textContent=a+' '+s+' '+b+' = '+a+' '+s+' '+need+' '+s+' '+rest+' = 10 '+s+' '+rest+' = '+answer;
+    $('pad').innerHTML='';$('q').textContent='';$('hint').hidden=true;
+    if(miss===0&&!hinted){stars++;$('stars').textContent='★ '+stars;}
+    $('msg').className='ok';$('msg').textContent=(miss===0&&!hinted)?'Молодец! Без ошибок ★':'Верно!';
+    const nx=$('next');nx.hidden=false;
+    nx.textContent=(i===list.length-1)?'Готово →':'Дальше →';
+  }
+}
+$('next').onclick=()=>{
+  if(i===list.length-1){
+    $('game').hidden=true;$('end').hidden=false;
+    $('endh').textContent='Все '+list.length+' примеров пройдены!';
+    $('endtxt').textContent='Звёздочек без ошибок: '+stars+' из '+list.length;
+  }else{i++;show();}
+};
+$('hint').onclick=()=>{
+  hinted=true;frames(2);$('frames').hidden=false;
+  const s=sg();
+  $('eq').textContent=a+' '+s+' '+b+' = '+a+' '+s+' '+need+' '+s+' '+rest+' = 10 '+s+' '+rest+' = ▢';
+  $('q').textContent=op?'Подсказка: сначала вычти до 10, потом остаток. Сколько получилось?':'Подсказка: дополни до 10, потом прибавь остаток. Сколько получилось?';
+  $('hint').hidden=true;
+};
+$('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;};
+document.querySelectorAll('[data-op]').forEach(e=>e.onclick=()=>setOp(+e.dataset.op));
+document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>begin(+e.dataset.m));
+setOp(0);
+</script>
+</body>
+</html>
