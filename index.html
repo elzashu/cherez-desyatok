@@ -36,6 +36,7 @@ main{width:100%;max-width:34rem;padding:.7rem .8rem 1.4rem;text-align:center}
 #msg{min-height:1.8rem;font-size:1.2rem;margin-top:.6rem;font-weight:600}
 .ok{color:var(--ok)}.no{color:var(--bad)}
 .shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tired{font:inherit;font-size:1rem;margin-top:.6rem;padding:.4rem 1.1rem;border:2px solid var(--line);border-radius:.6rem;background:transparent;color:var(--muted);cursor:pointer}
 [hidden]{display:none!important}
 h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{white-space:pre-line;color:var(--muted);font-size:1.1rem;margin:.4rem 0}
 @media (orientation:landscape) and (min-width:600px){
@@ -84,6 +85,7 @@ h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{white-space:pre-line;color:var(-
   <button class="big" id="hint" hidden>Подсказка</button>
   <div id="msg"></div>
   <button class="big go" id="next" hidden>Дальше →</button>
+  <div><button class="tired" id="tired">Нужен перерыв</button></div>
   </div>
 </section>
 
@@ -188,7 +190,7 @@ function pick(btn,n){
     $('eq').textContent=a+' '+s+' '+b+' = '+a+' '+s+' '+need+' '+s+' '+rest+' = 10 '+s+' '+rest+' = '+answer;
     $('pad').innerHTML='';$('q').textContent='';$('hint').hidden=true;
     if(miss===0&&!hinted){stars++;$('stars').textContent='★ '+stars;}
-    $('msg').className='ok';$('msg').textContent=(miss===0&&!hinted)?'Молодец! Без ошибок ★':'Верно!';
+    $('msg').className='ok';$('msg').textContent=(miss===0&&!hinted)?'Отлично! Без ошибок ★':'Верно!';
     const nx=$('next');nx.hidden=false;
     nx.textContent=(i===list.length-1)?'Готово →':'Дальше →';
   }
@@ -207,6 +209,7 @@ $('hint').onclick=()=>{
   $('q').textContent=op?'Подсказка: сначала вычти до 10, потом остаток. Сколько получилось?':'Подсказка: дополни до 10, потом прибавь остаток. Сколько получилось?';
   $('hint').hidden=true;
 };
+$('tired').onclick=()=>{$('game').hidden=true;$('end').hidden=true;$('start').hidden=false;};
 $('again').onclick=()=>{$('end').hidden=true;$('start').hidden=false;};
 document.querySelectorAll('[data-op]').forEach(e=>e.onclick=()=>setOp(+e.dataset.op));
 document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>begin(+e.dataset.m));
