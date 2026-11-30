@@ -37,7 +37,7 @@ main{width:100%;max-width:34rem;padding:.7rem .8rem 1.4rem;text-align:center}
 .ok{color:var(--ok)}.no{color:var(--bad)}
 .shake{animation:s .3s}@keyframes s{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 [hidden]{display:none!important}
-h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{color:var(--muted);font-size:1.1rem;margin:.4rem 0}
+h1{font-size:1.7rem;margin:1.4rem 0 .5rem}p.sub{white-space:pre-line;color:var(--muted);font-size:1.1rem;margin:.4rem 0}
 @media (orientation:landscape) and (min-width:600px){
   main{display:flex;flex-direction:column;justify-content:center;max-width:62rem;padding-left:max(.8rem,env(safe-area-inset-left,0px));padding-right:max(.8rem,env(safe-area-inset-right,0px))}
   #game:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 1.4rem;align-items:center}
@@ -110,8 +110,8 @@ function setOp(o){
   op=o;
   document.querySelectorAll('[data-op]').forEach(e=>e.classList.toggle('sel',+e.dataset.op===o));
   $('startsub').textContent=o
-    ?'Все '+build(1).length+' примеров на вычитание через десяток. Сначала вычти до 10, потом остаток.'
-    :'Все '+build(0).length+' примеров, где сумма больше 10. Сначала дополни до 10, потом прибавь остаток.';
+    ?'Все '+build(1).length+' примеров на вычитание через десяток.\nСначала вычти до 10,\nпотом остаток.'
+    :'Все '+build(0).length+' примеров, где сумма больше\u00a010.\nСначала дополни до 10,\nпотом прибавь остаток.';
 }
 function cells(el,r,y,x){
   el.innerHTML='';
